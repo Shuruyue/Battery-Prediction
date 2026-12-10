@@ -215,7 +215,7 @@ Mean absolute percentage error of the predicted runtime (20 random splits):
 
 ![Coverage of the 90 % conformal intervals](docs/figures/coverage.png)
 
-*Share of the test points inside the 90 % conformal interval, mean of 20 random splits. Grey: inside the training range, where every model reaches the nominal coverage; coloured: outside it. Dashed: 90 %.*
+*Share of the test points inside the 90 % conformal interval, mean of 20 random splits. Grey: inside the training range, where every model is close to the nominal coverage (89–92 %); coloured: outside it. Dashed: 90 %.*
 
 ![Reference and predictions along the temperature and state-of-health sweeps](docs/figures/sweeps.png)
 
@@ -223,7 +223,7 @@ Mean absolute percentage error of the predicted runtime (20 random splits):
 
 **Physics carries a model outside the range, even with wrong parameters.** With the reference's exact parameters the simulation's outside error would be 0.04 %, a best case, since the two models then share every parameter; with one parameter group wrong (solid diffusivities, exchange currents or resistances by 30 %, or the cooling coefficient by a factor of two) it is 0.1–2.8 % (`scripts/perturb_model.py`). Trained on top of any of these simulations, the data correction keeps the outside error at or below 1.1 %, and its 90 % intervals cover 84–89 % of the outside points.
 
-**A cold room costs much less runtime than an isothermal model says.** Held at the room temperature, the reference lasts 36.7 min at 0 °C and rated load; a cell that heats itself (cooled by 10 W m⁻² K⁻¹ over its surface) lasts 50.1 min and ends at 27 °C. At 25 °C the difference is small: 53.7 min against 51.7 min, ending at 41 °C. How much the self-heating helps depends on how well the cabinet removes heat: 52.4 min with almost no cooling (2 W m⁻² K⁻¹), 42.9 min with strong cooling (100 W m⁻² K⁻¹).
+**A cold room costs much less runtime than an isothermal model says.** Held at the room temperature, the reference lasts 36.7 min at 0 °C and rated load; a cell that heats itself (cooled by 10 W m⁻² K⁻¹ over its surface) lasts 50.1 min and ends at 27 °C. At 25 °C the difference is small: 53.7 min against 51.7 min, ending at 41 °C. How much the self-heating helps depends on how well the cabinet removes heat: at 0 °C, 52.4 min with almost no cooling (2 W m⁻² K⁻¹), 42.9 min with strong cooling (100 W m⁻² K⁻¹).
 
 ![Runtime at rated load against the cooling of the cell](docs/figures/self_heating.png)
 

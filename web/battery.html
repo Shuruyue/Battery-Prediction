@@ -15,7 +15,7 @@
   --accent: #2a78d6; --accent-ink: #1c5cab; --accent-soft: #e3eefb;
   --ref: #141412; --sim: #2a78d6; --formula: #eb6834; --ml: #d03b3b; --phys: #1baf7a; --hyb: #6250d6;
   --band: rgba(42,120,214,.10);
-  --good: #006300; --crit: #d03b3b; --warn-mark: #fab219;
+  --good: #006300; --crit: #d03b3b; --warn-mark: #fab219; --warn-bg: #fff3d6; --warn-ink: #6b4300;
   --font-ui: "IBM Plex Sans", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --r: 10px;
@@ -27,7 +27,7 @@
     --accent: #3987e5; --accent-ink: #86b6ef; --accent-soft: #16273d;
     --ref: #f0efec; --sim: #3987e5; --formula: #d95926; --ml: #e66767; --phys: #199e70; --hyb: #8f7fe8;
     --band: rgba(57,135,229,.16);
-    --good: #0ca30c; --crit: #e66767;
+    --good: #0ca30c; --crit: #e66767; --warn-bg: #33270c; --warn-ink: #f5cf7a;
     color-scheme: dark;
   }
 }
@@ -37,11 +37,13 @@
   --accent: #3987e5; --accent-ink: #86b6ef; --accent-soft: #16273d;
   --ref: #f0efec; --sim: #3987e5; --formula: #d95926; --ml: #e66767; --phys: #199e70; --hyb: #8f7fe8;
   --band: rgba(57,135,229,.16);
-  --good: #0ca30c; --crit: #e66767;
+  --good: #0ca30c; --crit: #e66767; --warn-bg: #33270c; --warn-ink: #f5cf7a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.alert { display: flex; gap: 10px; align-items: flex-start; background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--r); padding: 9px 12px; margin-bottom: 14px; font-size: .86rem; }
+.alert::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--warn-mark); color: #3a2600; font-weight: 700; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
 .app { max-width: 1320px; margin: 0 auto; padding-block: 20px 40px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -136,6 +138,7 @@ footer { font-size: .78rem; color: var(--muted); margin-top: 18px; max-width: 10
     <h1><span class="en">LG M50 cell (NMC811 / graphite) · constant-power discharge</span>How long does the battery last?</h1>
     <p class="sys">The same question answered by a <b>formula</b>, a <b>physical simulation</b> and <b>machine learning</b>, each scored against one reference model, inside and outside the conditions the tools were built for.</p>
   </header>
+  <div class="alert" id="alert" hidden></div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="t-run" aria-selected="true" aria-controls="p-run">Runtime</button>
     <button class="tab" role="tab" id="t-about" aria-selected="false" aria-controls="p-about">About the models</button>
@@ -206,6 +209,9 @@ footer { font-size: .78rem; color: var(--muted); margin-top: 18px; max-width: 10
   <footer>Cell parameters: O’Regan et al., Electrochim. Acta 425 (2022) 140700; Chen et al., J. Electrochem. Soc. 167 (2020) 080534. Reference solver: PyBaMM (Sulzer et al., J. Open Res. Softw. 9 (2021) 14). Every number in this page is computed by the scripts of the repository.</footer>
 </div>
 
+<script>  // errors are shown, never swallowed: a script error writes its message into the alert above the tabs
+window.addEventListener("error", function (e) { var a = document.getElementById("alert"); a.textContent = "Script error: " + e.message; a.hidden = false; });
+</script>
 <script>/* Minimal SVG line chart with crosshair tooltip. Colors come from CSS variables of the page. */
 (function (root) {
   "use strict";
@@ -429,12 +435,15 @@ footer { font-size: .78rem; color: var(--muted); margin-top: 18px; max-width: 10
     r.setAttribute("fill", "var(--band)"); svg.insertBefore(r, svg.firstChild);
     rx.forEach(function (x, k) { if (ry[k] > ymax) return; var c = document.createElementNS(NS, "circle"); c.setAttribute("cx", ch.X(x)); c.setAttribute("cy", ch.Y(ry[k])); c.setAttribute("r", 4);
       c.setAttribute("fill", "var(--ref)"); c.setAttribute("stroke", "var(--surface)"); c.setAttribute("stroke-width", 1.5); c.setAttribute("pointer-events", "none"); svg.appendChild(c); });
-    var sim = vals[0], err = ref !== null ? 100 * (sim / ref - 1) : null, worst = 0, worstName = "";
+    var sim = vals[0], err = ref !== null ? 100 * (sim / ref - 1) : null, worst = 0, worstName = "", far = 0, farName = "";
+    var lc = function (name) { return name === "Gaussian process" ? name : name.charAt(0).toLowerCase() + name.slice(1); };
+    if (ref !== null) TOOLS.forEach(function (t, k) { var e = Math.abs(vals[k] / ref - 1); if (e > far) { far = e; farName = t.name; } });
     TOOLS.forEach(function (t, k) { if (t.learned && ref !== null) { var e = Math.abs(vals[k] / ref - 1); if (e > worst) { worst = e; worstName = t.name; } } });
     $("answer").innerHTML = "<p>" + (ref !== null
-      ? "At this point the reference gives <b>" + ref.toFixed(1) + " min</b>; the simulation is off by " + pct(Math.abs(err)) + (ins ? ", and every learned model is within its training range." : ", and the worst learned model, " + worstName.toLowerCase() + ", by " + (100 * worst).toFixed(0) + " %.")
+      ? "At this point the reference gives <b>" + ref.toFixed(1) + " min</b>; the simulation is off by " + pct(Math.abs(err)) + (ins ? ", and every learned model is within its training range." : ", and the worst learned model, " + lc(worstName) + ", by " + (100 * worst).toFixed(0) + " %.")
       : "The reference was not run at this exact point; the presets and the dots of the sweep chart show where it was.") + "</p>" +
-      "<p>" + (ins ? "Inside the training range all tools agree to a few per cent. Move one slider outside the shaded band to see the learned models diverge." :
+      "<p>" + (ins ? (ref !== null ? "Inside the training range every tool is within " + pct(100 * far) + " of the reference at this point (" + lc(farName) + " the farthest). " : "") +
+      "Move one slider outside the shaded band to see the learned models diverge." :
       "Outside the training range the learned models extrapolate without warning: their 90 % intervals stay as narrow as inside. The simulation and the physics features carry the mechanism with them.") + "</p>";
   }
   ["s-t", "s-l", "s-h"].forEach(function (id) { $(id).addEventListener("input", draw); });
