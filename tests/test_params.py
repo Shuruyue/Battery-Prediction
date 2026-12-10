@@ -107,7 +107,9 @@ def test_pybamm_reports_an_x_averaged_concentration_of_1036_for_a_uniform_1000(p
     # README, Theoretical Background: PyBaMM's SPMe evaluates chi and kappa_e at the x-averaged electrolyte
     # concentration, which PyBaMM reports as 1036 mol/m3 when the concentration is 1000 mol/m3 everywhere. This is
     # why the code check against PyBaMM uses concentration-independent chi and kappa_e. If a PyBaMM release changes
-    # this, the test fails and the README and scripts/verify_pybamm.py need another look.
+    # this, the test fails and the README and scripts/verify_pybamm.py need another look. PyBaMM 26.12.0.0 did: it
+    # reports 1000 (CI, 2026-12-10). The reference extra pins 26.10.1.1, the version that produced results/; moving
+    # to a newer PyBaMM means rerunning the reference and verify_pybamm.py and revisiting this test.
     import numpy as np
     import pybamm
     values = pybamm.ParameterValues("ORegan2022")
