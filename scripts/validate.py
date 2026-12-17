@@ -18,7 +18,9 @@ fails if this file is out of date. The tolerances were fixed before the final ru
 reference use the reference's exact parameters, so they test the code and the model form, not the parameter set of
 the prediction experiment. One planned check did not hold: the SPMe was to stay within 1 % of the reference for
 every cooling coefficient, and at 0 °C it does not when the cell stays cold (rows marked INFO); the check that
-remains covers the cooling the reference uses, and the failure is reported as an observation.
+remains covers the cooling the reference uses, and the failure is reported as an observation. For the same reason
+the model-form check covers the self-heating cell that the experiment simulates; held at the room temperature, the
+SPMe can stop far too early in the cold (INFO).
 
 Unit tests (`pytest`) check the numerical building blocks separately: closed-form diffusion in a sphere and across
 the cell, conservation of lithium and salt, the SPMe-to-SPM limit, every parameter function against PyBaMM, the rank
