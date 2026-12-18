@@ -59,6 +59,17 @@ def pybamm_checks(rd):
     worst = max(abs(r["own_SPMe_min"] / r["pybamm_DFN_min"] - 1) * 100 for r in fc)
     rows.append(_row("Model form vs DFN", "SPMe + heat against DFN + heat, worst runtime difference (%)", worst, 0, 1.0,
                      worst < 1.0, f"{len(fc)} constant-power cases 9-27 W, 0-25 C"))
+    # the same cases without self-heating: computed by scripts/verify_pybamm.py and reported, not used by the experiment
+    iso = [r for r in v["form_check"] if r["thermal"] == "isothermal"]
+    far = max(iso, key=lambda r: abs(r["own_SPMe_min"] / r["pybamm_DFN_min"] - 1))
+    failed = [f"{r['T_C']:.0f} C {r['power_W']:.0f} W" for r in iso if r.get("pybamm_SPMe_min") is None]
+    rows.append(_info("Model form vs DFN", "SPMe against DFN, both isothermal, worst runtime difference (%)",
+                      abs(far["own_SPMe_min"] / far["pybamm_DFN_min"] - 1) * 100,
+                      f"observation: at {far['T_C']:.0f} C and {far['power_W']:.0f} W the SPMe held at the room "
+                      f"temperature stops after {far['own_SPMe_min']:.1f} min against {far['pybamm_DFN_min']:.1f} min, "
+                      "when its electrolyte runs out"
+                      + (f"; PyBaMM's own SPMe does not solve at {' and '.join(failed)}" if failed else "")
+                      + ". The experiment simulates the self-heating cell (previous row)"))
     return rows
 
 
