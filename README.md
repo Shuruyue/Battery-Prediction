@@ -249,7 +249,7 @@ Unit tests (`pytest`) check the building blocks separately: diffusion in a spher
 - The heat-transfer coefficient (10 W m⁻² K⁻¹, PyBaMM's value for this parameter set) is assumed for a cell inside a battery cabinet, and the room temperature is held constant during the discharge. Neighbouring cells, which warm each other, are not modelled.
 - The formula is calibrated on the noise-free reference at 100 % load, which lies outside the training range of the learned models, as a datasheet point would; part of its advantage outside the range comes from that point.
 - Ageing is loss of lithium inventory plus an SEI film resistance; loss of active material, particle cracking and lithium plating are not represented. All the lost lithium goes into the SEI, which at a state of health of 0.7 makes the film 0.81 µm thick with a resistance of 48 mΩ; measured SEI films are tens of nanometres thick, so the film stands for all the resistance growth of the aged cell rather than for a real layer.
-- The simulation ends a discharge at 2.5 V or, if it comes first, when it can no longer deliver the power; at rated load and above this can happen a little above 2.5 V. The reference reached 2.5 V at every design point.
+- The simulation ends a discharge at 2.5 V or, if it comes first, when it can no longer deliver the power; this can happen a little above 2.5 V, mostly near or above the rated load. The reference reached 2.5 V at every design point.
 - The battery is reduced to one cell at constant power. Converter efficiency, the spread between the cells of a series string (the weakest cell reaches the cut-off first) and the battery-management system are not simulated.
 - The measurement noise of the training data (2 %, log-normal) is assumed.
 
