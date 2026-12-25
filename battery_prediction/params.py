@@ -5,9 +5,9 @@ against PyBaMM's ``ORegan2022`` set (tests/test_params.py):
 
 * K. O'Regan, F. Brosa Planella, W. D. Widanage, E. Kendrick, "Thermal-electrochemical parameters of a high
   energy lithium-ion cylindrical battery", Electrochim. Acta 425 (2022) 140700,
-  doi:10.1016/j.electacta.2022.140700 (CC BY 4.0): solid diffusivities, exchange currents, positive-electrode
+  doi:10.1016/j.electacta.2022.140700: solid diffusivities, exchange currents, positive-electrode
   conductivity, entropic coefficients, heat capacities.
-* C.-H. Chen et al., J. Electrochem. Soc. 167 (2020) 080534, doi:10.1149/1945-7111/ab9050 (CC BY 4.0):
+* C.-H. Chen et al., J. Electrochem. Soc. 167 (2020) 080534, doi:10.1149/1945-7111/ab9050:
   open-circuit potentials and geometry.
 * J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166 (2019) A3079, doi:10.1149/2.0571912jes:
   LiPF6 in EC:EMC 3:7 (conductivity, diffusivity, transference number, thermodynamic factor).

@@ -27,7 +27,7 @@ Temperatures are in °C, loads are shares of the rated 18 W per cell, runtimes a
 - **Formula** — Peukert's law through two rated points, as read from a datasheet.
 - **Machine learning** — gradient boosting, a neural network and a Gaussian process (scikit-learn) trained on 150 noisy discharges from the normal range, a linear model on physics features and the simulation corrected by data; split-conformal 90 % intervals; 20 random splits.
 - **Ageing** — loss of lithium inventory to the SEI, with the film resistance it adds.
-- **Validation** — 22 automated checks and 2 reported observations, plus unit tests, run in CI on every push.
+- **Validation** — 22 automated checks and 3 reported observations, plus unit tests, run in CI on every push.
 
 ## Quick Start
 
@@ -235,7 +235,7 @@ Mean absolute percentage error of the predicted runtime (20 random splits):
 |---|---|---|
 | Reference | 3 | mesh audit: twice the radial and twice the through-cell resolution change the hardest corners by less than 0.2 %; all 418 points solved to 2.5 V |
 | Code check against PyBaMM | 7 | our SPM, SPMe and SPMe + heat against PyBaMM's on the same equations and parameters, 6 cases C/2–2C, −10 to 25 °C: voltage RMS < 5 mV, runtime < 0.5 %, end temperature < 0.1 K |
-| Model form | 1 | SPMe + heat against DFN + heat within 1 % at 9–27 W, 0–25 °C |
+| Model form | 1 (+ 1 observation) | SPMe + heat against DFN + heat within 1 % at 9–27 W, 0–25 °C; held at the room temperature, the SPMe can stop far too early in the cold |
 | Convergence | 5 | radial grid against PyBaMM's finest; radial, through-cell and time-step refinement in the hardest corner of the design |
 | Self-heating | 2 (+ 2 observations) | SPMe against the reference at the reference's cooling; the gain from self-heating at 0 °C |
 | Experiment | 3 | conformal coverage inside the range; Peukert through its two points; size of the design |
@@ -249,13 +249,14 @@ Unit tests (`pytest`) check the building blocks separately: diffusion in a spher
 - The heat-transfer coefficient (10 W m⁻² K⁻¹, PyBaMM's value for this parameter set) is assumed for a cell inside a battery cabinet, and the room temperature is held constant during the discharge. Neighbouring cells, which warm each other, are not modelled.
 - The formula is calibrated on the noise-free reference at 100 % load, which lies outside the training range of the learned models, as a datasheet point would; part of its advantage outside the range comes from that point.
 - Ageing is loss of lithium inventory plus an SEI film resistance; loss of active material, particle cracking and lithium plating are not represented. All the lost lithium goes into the SEI, which at a state of health of 0.7 makes the film 0.81 µm thick with a resistance of 48 mΩ; measured SEI films are tens of nanometres thick, so the film stands for all the resistance growth of the aged cell rather than for a real layer.
+- The simulation ends a discharge at 2.5 V or, if it comes first, when it can no longer deliver the power; this can happen a little above 2.5 V, mostly near or above the rated load. The reference reached 2.5 V at every design point.
 - The battery is reduced to one cell at constant power. Converter efficiency, the spread between the cells of a series string (the weakest cell reaches the cut-off first) and the battery-management system are not simulated.
 - The measurement noise of the training data (2 %, log-normal) is assumed.
 
 ## References
 
-1. K. O'Regan, F. Brosa Planella, W. D. Widanage, E. Kendrick, *Electrochim. Acta* **425**, 140700 (2022). [doi:10.1016/j.electacta.2022.140700](https://doi.org/10.1016/j.electacta.2022.140700) — LG M50 thermal-electrochemical parameters (CC BY 4.0).
-2. C.-H. Chen et al., *J. Electrochem. Soc.* **167**, 080534 (2020). [doi:10.1149/1945-7111/ab9050](https://doi.org/10.1149/1945-7111/ab9050) — open-circuit potentials and geometry (CC BY 4.0).
+1. K. O'Regan, F. Brosa Planella, W. D. Widanage, E. Kendrick, *Electrochim. Acta* **425**, 140700 (2022). [doi:10.1016/j.electacta.2022.140700](https://doi.org/10.1016/j.electacta.2022.140700) — LG M50 thermal-electrochemical parameters (subscription; the accepted manuscript is in the Warwick repository WRAP under CC BY-NC-ND 4.0).
+2. C.-H. Chen et al., *J. Electrochem. Soc.* **167**, 080534 (2020). [doi:10.1149/1945-7111/ab9050](https://doi.org/10.1149/1945-7111/ab9050) — open-circuit potentials and geometry (open access, CC BY-NC-ND 4.0).
 3. J. Landesfeind, H. A. Gasteiger, *J. Electrochem. Soc.* **166**, A3079 (2019). [doi:10.1149/2.0571912jes](https://doi.org/10.1149/2.0571912jes) — electrolyte properties.
 4. S. G. Marquis et al., *J. Electrochem. Soc.* **166**, A3693 (2019). [doi:10.1149/2.0341915jes](https://doi.org/10.1149/2.0341915jes) — SPMe.
 5. F. Brosa Planella, M. Sheikh, W. D. Widanage, *Electrochim. Acta* **388**, 138524 (2021). [doi:10.1016/j.electacta.2021.138524](https://doi.org/10.1016/j.electacta.2021.138524) — integrated electrolyte potential, thermal reduced model.
@@ -265,4 +266,4 @@ Unit tests (`pytest`) check the building blocks separately: diffusion in a spher
 
 ## License
 
-MIT License. The cell parameters are transcribed from the CC BY 4.0 publications cited above.
+MIT License. The cell parameters are published values from the papers cited above, as distributed in PyBaMM's `ORegan2022` and `Chen2020` parameter sets (BSD 3-Clause); the papers themselves are not reproduced here.
