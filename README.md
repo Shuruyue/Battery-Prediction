@@ -266,4 +266,4 @@ Unit tests (`pytest`) check the building blocks separately: diffusion in a spher
 
 ## License
 
-MIT License. The cell parameters are published values from the papers cited above, as distributed in PyBaMM's `ORegan2022` parameter set (BSD 3-Clause); the papers themselves are not reproduced here.
+MIT License. The cell parameters are published values from the papers cited above, as distributed in PyBaMM's `ORegan2022` and `Chen2020` parameter sets (BSD 3-Clause); the papers themselves are not reproduced here.

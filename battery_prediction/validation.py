@@ -67,7 +67,7 @@ def pybamm_checks(rd):
                       abs(far["own_SPMe_min"] / far["pybamm_DFN_min"] - 1) * 100,
                       f"observation: at {far['T_C']:.0f} C and {far['power_W']:.0f} W the SPMe held at the room "
                       f"temperature stops after {far['own_SPMe_min']:.1f} min against {far['pybamm_DFN_min']:.1f} min, "
-                      "when its electrolyte runs out"
+                      "when the salt concentration in its electrolyte reaches zero"
                       + (f"; PyBaMM's own SPMe does not solve at {' and '.join(failed)}" if failed else "")
                       + ". The experiment simulates the self-heating cell (previous row)"))
     return rows
